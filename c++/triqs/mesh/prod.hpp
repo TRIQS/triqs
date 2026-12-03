@@ -102,7 +102,7 @@ namespace triqs::mesh {
     private:
     index_t index_           = std::apply([](auto &...ms) { return std::make_tuple(ms.index()...); }, as_tuple());
     data_index_t data_index_ = std::apply([](auto &...ms) { return std::make_tuple(ms.data_index()...); }, as_tuple());
-    uint64_t mesh_hash_      = std::apply([](auto &...ms) { return (ms.mesh_hash() + ...); }, as_tuple());
+    uint64_t mesh_hash_      = std::apply([](auto &...ms) { return hash(ms.mesh_hash()...); }, as_tuple());
   };
 
   /**
@@ -158,14 +158,14 @@ namespace triqs::mesh {
      */
     prod(Ms const &...ms)
       requires(sizeof...(Ms) > 0)
-       : m_tuple_t{ms...}, mesh_hash_((ms.mesh_hash() + ...)) {}
+       : m_tuple_t{ms...}, mesh_hash_(hash(ms.mesh_hash()...)) {}
 
     /**
      * @brief Construct a product mesh \f$ M = M_1 \times \dots \times M_k \f$ from the given tuple of meshes.
      * @param mt Tuple of meshes, i.e. \f$ (M_1, \dots, M_k) \f$.
      */
     template <typename... U>
-    prod(std::tuple<U...> const &mt) : m_tuple_t{mt}, mesh_hash_(std::apply([](auto &...m) { return (m.mesh_hash() + ...); }, mt)) {}
+    prod(std::tuple<U...> const &mt) : m_tuple_t{mt}, mesh_hash_(std::apply([](auto &...m) { return hash(m.mesh_hash()...); }, mt)) {}
 
     /// Equal-to comparison operator compares the tuple of meshes in the product.
     bool operator==(prod const &m) const { return as_tuple() == m.as_tuple(); }

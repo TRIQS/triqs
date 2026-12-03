@@ -61,13 +61,25 @@ namespace triqs::mesh {
   /**
    * @brief Generic hash function for multiple arguments.
    *
-   * @details It simply uses `std::hash` for each argument and adds the results.
+   * @details It uses `std::hash` for each argument and chains the results through the splitmix64 finalizer (Steele,
+   * Lea, Flood, OOPSLA 2014, doi:10.1145/2714064.2660195; see https://prng.di.unimi.it/splitmix64.c), so that the
+   * hash depends on the order of the arguments.
    *
    * @tparam Ts Argument types.
    * @param ts Objects to be hashed.
    * @return Combined hash value of all arguments.
    */
-  template <typename... Ts> [[nodiscard]] uint64_t hash(Ts &&...ts) { return (std::hash<std::decay_t<Ts>>()(std::forward<Ts>(ts)) + ...); }
+  template <typename... Ts> [[nodiscard]] uint64_t hash(Ts &&...ts) {
+    auto mix = [](uint64_t x) {
+      x += 0x9e3779b97f4a7c15ULL;
+      x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
+      x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
+      return x ^ (x >> 31);
+    };
+    uint64_t seed = 0;
+    ((seed = mix(seed + std::hash<std::decay_t<Ts>>()(std::forward<Ts>(ts)))), ...);
+    return seed;
+  }
 
   /**
    * @brief Hash the raw bytes of a span via the standard library's `std::hash<std::string_view>`.

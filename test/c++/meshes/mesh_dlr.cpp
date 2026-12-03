@@ -128,4 +128,16 @@ TEST(TRIQSMesh, DLRConversions) {
   EXPECT_EQ(m_dlr_imtime1, m_dlr_imtime4);
 }
 
+// Swapping beta and w_max keeps lambda, and with it the DLR nodes, but not the mesh.
+TEST(TRIQSMesh, DLRHashDistinguishesBetaAndWmax) {
+  using namespace triqs::mesh;
+  EXPECT_NE(dlr_imtime(2, Fermion, 5, 1e-10).mesh_hash(), dlr_imtime(5, Fermion, 2, 1e-10).mesh_hash());
+  EXPECT_NE(dlr_imfreq(2, Fermion, 5, 1e-10).mesh_hash(), dlr_imfreq(5, Fermion, 2, 1e-10).mesh_hash());
+  EXPECT_NE(dlr(2, Fermion, 5, 1e-10).mesh_hash(), dlr(5, Fermion, 2, 1e-10).mesh_hash());
+
+  EXPECT_NE(dlr_imtime(2, Fermion, 5, 1e-10), dlr_imtime(5, Fermion, 2, 1e-10));
+  EXPECT_NE(dlr_imfreq(2, Fermion, 5, 1e-10), dlr_imfreq(5, Fermion, 2, 1e-10));
+  EXPECT_NE(dlr(2, Fermion, 5, 1e-10), dlr(5, Fermion, 2, 1e-10));
+}
+
 MAKE_MAIN;

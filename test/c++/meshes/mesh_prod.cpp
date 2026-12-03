@@ -328,4 +328,10 @@ TEST(TRIQSMesh, ProdCyclatImfreq) {
   check_eq_neq(m, m_cl * m_iw, m_cl * imfreq{10.0, Fermion, 2});
 }
 
+TEST(TRIQSMesh, ProdHashDependsOnOrder) {
+  auto m2 = triqs::mesh::discrete{2};
+  auto m3 = triqs::mesh::discrete{3};
+  EXPECT_NE(mesh_pdd_t(m2, m3).mesh_hash(), mesh_pdd_t(m3, m2).mesh_hash());
+}
+
 MAKE_MAIN;
