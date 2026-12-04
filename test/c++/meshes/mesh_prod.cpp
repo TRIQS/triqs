@@ -113,6 +113,7 @@ TEST(TRIQSMesh, ProdDiscrete1D) {
   // hdf5 round-trip
   auto const m_r = rw_h5(m, "triqs_mesh_prod", "m_d1");
   EXPECT_EQ(m, m_r);
+  EXPECT_EQ(m.mesh_hash(), m_r.mesh_hash());
 
   // equality/inequality checks
   check_eq_neq(m, prod{m_d0}, prod{discrete{4}});
@@ -163,6 +164,7 @@ TEST(TRIQSMesh, ProdDiscrete2D) {
   // hdf5 round-trip
   auto const m_r = rw_h5(m, "triqs_mesh_prod", "m_d2");
   EXPECT_EQ(m, m_r);
+  EXPECT_EQ(m.mesh_hash(), m_r.mesh_hash());
 
   // equality/inequality checks
   check_eq_neq(m, m_d0 * m_d1, m_d0 * discrete{3});
@@ -216,6 +218,7 @@ TEST(TRIQSMesh, ProdDiscrete3D) {
   // hdf5 round-trip
   auto const m_r = rw_h5(m, "triqs_mesh_prod", "m_d3");
   EXPECT_EQ(m, m_r);
+  EXPECT_EQ(m.mesh_hash(), m_r.mesh_hash());
 
   // equality/inequality checks
   check_eq_neq(m, (m_d0 * m_d1) * m_d2, (m_d0 * m_d1) * discrete{5});
@@ -274,6 +277,7 @@ TEST(TRIQSMesh, ProdDiscrete4D) {
   // hdf5 round-trip
   auto const m_r = rw_h5(m, "triqs_mesh_prod", "m_d4");
   EXPECT_EQ(m, m_r);
+  EXPECT_EQ(m.mesh_hash(), m_r.mesh_hash());
 
   // equality/inequality checks
   check_eq_neq(m, ((m_d0 * m_d1) * m_d2) * m_d3, ((m_d0 * m_d1) * m_d2) * discrete{5});
@@ -323,6 +327,7 @@ TEST(TRIQSMesh, ProdCyclatImfreq) {
   // hdf5 round-trip
   auto const m_r = rw_h5(m, "triqs_mesh_prod", "m_cl_iw");
   EXPECT_EQ(m, m_r);
+  EXPECT_EQ(m.mesh_hash(), m_r.mesh_hash());
 
   // equality/inequality checks
   check_eq_neq(m, m_cl * m_iw, m_cl * imfreq{10.0, Fermion, 2});

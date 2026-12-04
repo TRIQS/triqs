@@ -343,8 +343,10 @@ namespace triqs::mesh {
     friend void h5_read(h5::group g, std::string name, prod &m) {
       h5::group gr = g.open_group(name);
       h5::assert_hdf5_format(gr, m, true);
-      auto l = [gr](int N, auto &mc) { h5::read(gr, "MeshComponent" + std::to_string(N), mc); };
-      triqs::tuple::for_each_enumerate(m.components(), l);
+      auto mt = m_tuple_t{};
+      auto l  = [gr](int N, auto &mc) { h5::read(gr, "MeshComponent" + std::to_string(N), mc); };
+      triqs::tuple::for_each_enumerate(mt, l);
+      m = prod(mt);
     }
 
     private:
