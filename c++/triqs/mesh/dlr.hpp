@@ -50,6 +50,9 @@ namespace triqs::mesh {
       nda::vector<double> freq;
       cppdlr::imtime_ops imt;
       cppdlr::imfreq_ops imf;
+
+      // Fine-grid indices of the imaginary time nodes
+      nda::vector<int> it_idx = imt.get_itnodes_idx();
     };
 
   } // namespace detail
@@ -373,6 +376,9 @@ namespace triqs::mesh {
 
     /**
      * @brief Read a triqs::mesh::dlr mesh from HDF5.
+     *
+     * @note Throws for archives written with TRIQS 3.2.x, whose DLR imaginary time nodes stem from the
+     * incompatible fine grid of cppdlr 1.0.x.
      *
      * @param g `h5::group` to be read from.
      * @param name Name of the subgroup.

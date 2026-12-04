@@ -24,6 +24,7 @@
 #include <h5/h5.hpp>
 
 #include <complex>
+#include <stdexcept>
 #include <string>
 
 // Mesh concept.
@@ -128,7 +129,59 @@ TEST(TRIQSMesh, DLRConversions) {
   EXPECT_EQ(m_dlr_imtime1, m_dlr_imtime4);
 }
 
-// Swapping beta and w_max keeps lambda, and with it the DLR nodes, but not the mesh.
+// The tau nodes are statistic-independent: fermionic and bosonic dlr_imtime meshes share the hash
+// and the mesh points, but compare unequal.
+TEST(TRIQSMesh, DLRImtimeStatisticBlindHash) {
+  using namespace triqs::mesh;
+
+  for (bool symmetrize : {true, false}) {
+    auto m_f = dlr_imtime{10, Fermion, 1, 1e-6, symmetrize};
+    auto m_b = dlr_imtime{10, Boson, 1, 1e-6, symmetrize};
+
+    EXPECT_EQ(m_f.mesh_hash(), m_b.mesh_hash());
+    EXPECT_NE(m_f, m_b);
+
+    EXPECT_EQ(m_f.size(), m_b.size());
+    for (auto [mp_f, mp_b] : itertools::zip(m_f, m_b)) {
+      EXPECT_EQ(mp_f.index(), mp_b.index());
+      EXPECT_EQ(mp_f.value(), mp_b.value());
+    }
+
+    // Also when converted from an imaginary frequency mesh, whose grid does depend on the statistic
+    auto m_iw_b = dlr_imfreq{10, Boson, 1, 1e-6, symmetrize};
+    EXPECT_NE(dlr_imfreq(10, Fermion, 1, 1e-6, symmetrize), m_iw_b);
+    EXPECT_EQ(dlr_imtime{m_iw_b}.mesh_hash(), m_f.mesh_hash());
+  }
+}
+
+TEST(TRIQSMesh, DLRImtimeHashDependsOnParameters) {
+  using namespace triqs::mesh;
+  auto h = dlr_imtime{10, Fermion, 1, 1e-6, true}.mesh_hash();
+  EXPECT_NE(h, (dlr_imtime{10, Fermion, 1, 1e-8, true}.mesh_hash()));
+  EXPECT_NE(h, (dlr_imtime{10, Fermion, 1, 1e-6, false}.mesh_hash()));
+  EXPECT_NE(h, (dlr_imtime{20, Fermion, 1, 1e-6, true}.mesh_hash()));
+}
+
+// Imaginary time nodes that are not on the fine grid of the linked cppdlr, as in archives written with cppdlr 1.0.x
+TEST(TRIQSMesh, DLRIncompatibleNodesThrowOnRead) {
+  using namespace triqs::mesh;
+  h5::file file("mesh_dlr_incompatible_nodes.h5", 'w');
+  h5::write(file, "imtime", dlr_imtime{10, Fermion, 1, 1e-6});
+  h5::write(file, "imfreq", dlr_imfreq{10, Fermion, 1, 1e-6});
+  h5::write(file, "coeff", dlr{10, Fermion, 1, 1e-6});
+  for (auto name : {"imtime", "imfreq", "coeff"}) {
+    auto gr = h5::group(file).open_group(name).open_group("dlr_it");
+    auto it = h5::read<nda::vector<double>>(gr, "it");
+    it *= 0.99;
+    gr.unlink("it");
+    h5::write(gr, "it", it);
+  }
+  EXPECT_THROW(h5::read<dlr_imtime>(file, "imtime"), std::runtime_error);
+  EXPECT_THROW(h5::read<dlr_imfreq>(file, "imfreq"), std::runtime_error);
+  EXPECT_THROW(h5::read<dlr>(file, "coeff"), std::runtime_error);
+}
+
+// Swapping beta and w_max keeps lambda, and with it the node indices, but not the mesh.
 TEST(TRIQSMesh, DLRHashDistinguishesBetaAndWmax) {
   using namespace triqs::mesh;
   EXPECT_NE(dlr_imtime(2, Fermion, 5, 1e-10).mesh_hash(), dlr_imtime(5, Fermion, 2, 1e-10).mesh_hash());

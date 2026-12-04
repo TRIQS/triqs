@@ -367,6 +367,9 @@ namespace triqs::mesh {
     /**
      * @brief Read a triqs::mesh::dlr_imfreq mesh from HDF5.
      *
+     * @note Throws for archives written with TRIQS 3.2.x, whose DLR imaginary time nodes stem from the
+     * incompatible fine grid of cppdlr 1.0.x.
+     *
      * @param g `h5::group` to be read from.
      * @param name Name of the subgroup.
      * @param m %Mesh object to be read into.
