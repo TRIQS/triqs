@@ -147,7 +147,7 @@ namespace triqs::gfs {
      * @brief Get a handle to the target and its shape.
      * @return A triqs::gfs::target_and_shape_t bundling the target type and shape (mesh dimensions dropped).
      */
-    target_and_shape_t target() const { return target_and_shape_t{stdutil::front_mpop<arity>(_data.shape())}; } // drop arity dims
+    target_and_shape_t target() const { return {stdutil::front_mpop<arity>(_data.shape())}; } // drop arity dims
 
     /**
      * @brief Get the shape of the target.
