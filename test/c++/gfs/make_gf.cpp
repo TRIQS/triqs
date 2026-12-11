@@ -58,6 +58,32 @@ TEST(make_gf, from_mesh_and_target) {
 
 //-----------------------------
 
+TEST(make_gf, target_comparison) {
+
+  gf<imfreq, matrix_valued> G1{{beta, Fermion, 5}, {2, 2}};
+  gf<imtime, matrix_valued> G2{{beta, Fermion, 11}, {2, 2}};
+  gf<imfreq, matrix_valued> G3{{beta, Fermion, 5}, {3, 3}};
+  gf<imfreq, tensor_valued<2>> G4{{beta, Fermion, 5}, {2, 2}};
+  gf<imfreq, tensor_valued<3>> G5{{beta, Fermion, 5}, {2, 2, 2}};
+  gf<imfreq, matrix_real_valued> G6{{beta, Fermion, 5}, {2, 2}};
+  gf<imfreq, scalar_valued> G7{{beta, Fermion, 5}};
+
+  static_assert(std::is_same_v<decltype(G1.target()), decltype(G1().target())>);
+
+  EXPECT_TRUE(G1.target() == G2.target());
+  EXPECT_TRUE(G1.target() == G1().target());
+  EXPECT_TRUE(G1().target() == gf_const_view{G1}.target());
+  EXPECT_TRUE(G1.target() != G3.target());
+  EXPECT_TRUE(G1.target() != G4.target());
+  EXPECT_TRUE(G4.target() != G5.target());
+  EXPECT_TRUE(G5.target() != G4.target());
+  EXPECT_TRUE(G1.target() != G6.target());
+  EXPECT_TRUE(G7.target() == G7().target());
+  EXPECT_TRUE(G7.target() != G1.target());
+}
+
+//-----------------------------
+
 TEST(make_gf, new_layout) {
 
   // Create and intialize G1

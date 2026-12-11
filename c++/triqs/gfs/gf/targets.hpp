@@ -28,6 +28,7 @@
 
 #include <nda/stdutil/complex.hpp>
 
+#include <array>
 #include <type_traits>
 
 namespace triqs::gfs {
@@ -258,6 +259,28 @@ namespace triqs::gfs {
   template <typename A, int nvar>
   using target_from_array =
      typename _target_from_type_rank<typename std::decay_t<typename std::decay_t<A>::value_type>, std::decay_t<A>::rank - nvar>::type;
+
+  /**
+   * @brief Lightweight handle bundling a target type and its shape.
+   *
+   * @tparam Target The target type.
+   */
+  template <typename Target> struct target_and_shape_t {
+    /// The shape of the target.
+    std::array<long, Target::rank> _shape;
+
+    /// The target type.
+    using target_t = Target;
+
+    /// Get the shape of the target.
+    constexpr std::array<long, Target::rank> const &shape() const { return _shape; }
+
+    /// Two handles of the same target type are equal iff their shapes agree.
+    bool operator==(target_and_shape_t const &) const = default;
+
+    /// Handles of different target types are never equal.
+    template <typename T> constexpr bool operator==(target_and_shape_t<T> const &) const { return false; }
+  };
 
   /** @} */
 

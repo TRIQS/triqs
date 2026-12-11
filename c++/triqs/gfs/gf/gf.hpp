@@ -254,16 +254,7 @@ namespace triqs::gfs {
     using target_shape_t = std::array<long, Target::rank>;
 
     /// Lightweight handle bundling the target type and its shape.
-    struct target_and_shape_t {
-      /// The shape of the target.
-      target_shape_t _shape;
-
-      /// The target type.
-      using target_t = Target;
-
-      /// Get the shape of the target.
-      target_shape_t const &shape() const { return _shape; }
-    };
+    using target_and_shape_t = triqs::gfs::target_and_shape_t<Target>;
 
     // ------------- Accessors -----------------------------
 
@@ -303,7 +294,7 @@ namespace triqs::gfs {
 
     /**
      * @brief Get a handle to the target and its shape.
-     * @return A triqs::gfs::gf::target_and_shape_t bundling the target type and shape (the mesh dimensions are dropped).
+     * @return A triqs::gfs::target_and_shape_t bundling the target type and shape (the mesh dimensions are dropped).
      */
     target_and_shape_t target() const { return target_and_shape_t{stdutil::front_mpop<arity>(_data.shape())}; } // drop arity dims
 

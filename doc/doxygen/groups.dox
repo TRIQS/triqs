@@ -213,7 +213,8 @@
  * @details A target determines the value stored at each mesh point of a Green's function: a scalar
  * (triqs::gfs::scalar_valued), a matrix (triqs::gfs::matrix_valued) or a higher-rank tensor
  * (triqs::gfs::tensor_valued), each available in a real- and a complex-valued variant. This group also contains the
- * traits that map between a (scalar type, rank) pair and the corresponding target type.
+ * traits that map between a (scalar type, rank) pair and the corresponding target type, and the handle
+ * triqs::gfs::target_and_shape_t that bundles a target type with its shape.
  */
 
 /**
