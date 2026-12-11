@@ -21,7 +21,7 @@ from typing import Any
 
 import numpy as np
 
-from triqs.gfs import BlockGf
+from triqs.gfs import BlockGf, Gf
 
 
 @dataclass
@@ -55,6 +55,18 @@ class SolverResults:
         Density matrix from solver (if measured).
     Solver : Any, optional
         Reference to the underlying solver object for advanced access.
+    Pi_iw : Gf, optional
+        Polarization in bosonic Matsubara frequencies.
+    Pi_dlr : Gf, optional
+        Polarization in DLR representation.
+    W_iw : Gf, optional
+        Screened interaction in bosonic Matsubara frequencies, without the bare interaction.
+    W_dlr : Gf, optional
+        Screened interaction in DLR representation, without the bare interaction.
+    Chi_iw : Gf, optional
+        Connected density-density correlator in bosonic Matsubara frequencies.
+    Chi_dlr : Gf, optional
+        Connected density-density correlator in DLR representation.
     """
     G_iw: BlockGf | None = None
     G_tau: BlockGf | None = None
@@ -67,6 +79,12 @@ class SolverResults:
     Sigma_moments: dict | None = None
     density_matrix: Any | None = None
     Solver: Any | None = None
+    Pi_iw: Gf | None = None
+    Pi_dlr: Gf | None = None
+    W_iw: Gf | None = None
+    W_dlr: Gf | None = None
+    Chi_iw: Gf | None = None
+    Chi_dlr: Gf | None = None
 
     def __getitem__(self, key: str) -> Any:
         """Allow dict-style access: result['G_iw']."""
